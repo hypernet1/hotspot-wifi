@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wifi Prueba — Internet a tu medida</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a24;
+    --border: #2a2a38;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #f0f0f8;
+    --muted: #8888aa;
+    --success: #10b981;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background animated grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-orb-1 {
+    width: 400px; height: 400px;
+    background: rgba(0,229,255,0.08);
+    top: -100px; left: -100px;
+  }
+  .glow-orb-2 {
+    width: 300px; height: 300px;
+    background: rgba(124,58,237,0.1);
+    bottom: 100px; right: -50px;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease forwards;
+  }
+
+  .wifi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 20px;
+    margin-bottom: 20px;
+    font-size: 28px;
+    box-shadow: 0 0 40px rgba(0,229,255,0.2);
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 300;
+  }
+
+  .signal-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .signal-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  .signal-dots span:nth-child(2) { animation-delay: 0.3s; }
+  .signal-dots span:nth-child(3) { animation-delay: 0.6s; }
+
+  /* Plans */
+  .plans-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .plans {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .plan {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeUp 0.5s ease forwards;
+    opacity: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .plan::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(0,229,255,0.03));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .plan:nth-child(1) { animation-delay: 0.1s; }
+  .plan:nth-child(2) { animation-delay: 0.2s; }
+  .plan:nth-child(3) { animation-delay: 0.3s; }
+
+  .plan:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,229,255,0.1);
+  }
+
+  .plan:hover::before { opacity: 1; }
+
+  .plan.selected {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.05);
+    box-shadow: 0 0 0 1px var(--accent), 0 8px 32px rgba(0,229,255,0.15);
+  }
+
+  .plan-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .plan-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .plan-icon.basic { background: rgba(245,158,11,0.15); }
+  .plan-icon.standard { background: rgba(0,229,255,0.12); }
+  .plan-icon.premium { background: rgba(124,58,237,0.15); }
+
+  .plan-info h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 3px;
+  }
+
+  .plan-info p {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .plan-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .plan-price {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--accent);
+  }
+
+  .plan-duration {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .plan-badge {
+    position: absolute;
+    top: -1px;
+    right: 16px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    font-size: 0.65rem;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border-radius: 0 0 8px 8px;
+    color: white;
+  }
+
+  /* Pay button */
+  .pay-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  .pay-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .pay-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0,229,255,0.3);
+  }
+
+  .pay-btn:hover::after { opacity: 1; }
+  .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Footer info */
+  .footer-info {
+    margin-top: 28px;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    animation: fadeUp 0.5s 0.5s ease forwards;
+    opacity: 0;
+  }
+
+  .footer-info span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  /* Modal voucher */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 40px 32px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    animation: scaleIn 0.3s ease;
+  }
+
+  .modal-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--success), #34d399);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin: 0 auto 24px;
+    box-shadow: 0 0 40px rgba(16,185,129,0.3);
+  }
+
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .modal p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 28px;
+  }
+
+  .voucher-box {
+    background: var(--bg);
+    border: 1.5px dashed var(--accent);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .voucher-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .voucher-code {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+  }
+
+  .voucher-plan {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .instructions {
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 24px;
+    text-align: left;
+  }
+
+  .instructions p {
+    font-size: 0.82rem;
+    color: var(--text);
+    margin-bottom: 0;
+    line-height: 1.7;
+  }
+
+  .instructions strong { color: var(--accent); }
+
+  .close-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .close-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Loading state */
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .loading-overlay.active { display: flex; }
+
+  .spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  .loading-overlay p {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+
+<div class="container">
+
+  <div class="header">
+    <div class="wifi-icon">📡</div>
+    <h1>Wifi Prueba</h1>
+    <p>Conéctate rápido, navega sin límites</p>
+    <div class="signal-dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="plans-label">Elige tu plan</div>
+
+  <div class="plans">
+
+    <div class="plan" data-plan="basico" data-price="1000" data-label="1 Hora" onclick="selectPlan(this)">
+      <div class="plan-left">
+        <div class="plan-icon basic">⚡</div>
+        <div class="plan-info">
+          <h3>Básico</h3>
+          <p>Ideal para navegar rápido</p>
+        </div>
+      </div>
+      <div class="plan-right">
+        <div class="plan-price">$1.000</div>
+        <div class="plan-duration">1 hora</div>
+      </div>
+    </div>
+
+    <div class="plan" data-plan="estandar" data-price="2500" data-label="3 Horas" onclick="selectPlan(this)">
+      <div class="plan-badge">⭐ Popular</div>
+      <div class="plan-left">
+        <div class="plan-icon standard">🚀</div>
+        <div class="plan-info">
+          <h3>Estándar</h3>
+          <p>Perfecto para el trabajo</p>
+        </div>
+      </div>
+      <div class="plan-right">
+        <div class="plan-price">$2.500</div>
+        <div class="plan-duration">3 horas</div>
+      </div>
+    </div>
+
+    <div class="plan" data-plan="premium" data-price="5000" data-label="1 Día completo" onclick="selectPlan(this)">
+      <div class="plan-left">
+        <div class="plan-icon premium">💎</div>
+        <div class="plan-info">
+          <h3>Premium</h3>
+          <p>Todo el día sin preocuparte</p>
+        </div>
+      </div>
+      <div class="plan-right">
+        <div class="plan-price">$5.000</div>
+        <div class="plan-duration">1 día</div>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="pay-btn" id="payBtn" disabled onclick="iniciarPago()">
+    Selecciona un plan para continuar
+  </button>
+
+  <div class="footer-info">
+    <span>🔒 Pago seguro</span>
+    <span>📱 Nequi / PSE</span>
+    <span>💳 Tarjeta</span>
+  </div>
+
+</div>
+
+<!-- Modal voucher -->
+<div class="modal-overlay" id="modalVoucher">
+  <div class="modal">
+    <div class="modal-icon">✅</div>
+    <h2>¡Pago exitoso!</h2>
+    <p>Tu código de acceso está listo</p>
+
+    <div class="voucher-box">
+      <div class="voucher-label">Tu código de acceso</div>
+      <div class="voucher-code" id="voucherCode">----</div>
+      <div class="voucher-plan" id="voucherPlan"></div>
+    </div>
+
+    <div class="instructions">
+      <p>
+        1. Abre cualquier página web en tu navegador<br>
+        2. Serás redirigido al portal de acceso<br>
+        3. Ingresa el código <strong id="voucherCodeInline">----</strong><br>
+        4. ¡Disfruta tu internet! 🎉
+      </p>
+    </div>
+
+    <button class="close-btn" onclick="cerrarModal()">Entendido</button>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <p>Procesando tu pago...</p>
+</div>
+
+<!-- Wompi SDK -->
+<script src="https://checkout.wompi.co/widget.js"></script>
+
+<script>
+  // =============================================
+  // CONFIGURACIÓN
+  // =============================================
+  const WOMPI_PUBLIC_KEY = 'pub_test_YeXich2tRKCKV88GWg6Ydv7MvHjnYdvR';
+  const ADMIN_URL = 'admin.html'; // Panel de administración
+
+  // Base de datos de vouchers en localStorage
+  // En producción esto estaría en un servidor
+  let selectedPlan = null;
+
+  // =============================================
+  // SELECCIÓN DE PLAN
+  // =============================================
+  function selectPlan(el) {
+    document.querySelectorAll('.plan').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPlan = {
+      id: el.dataset.plan,
+      price: parseInt(el.dataset.price),
+      label: el.dataset.label,
+      name: el.querySelector('h3').textContent
+    };
+    const btn = document.getElementById('payBtn');
+    btn.disabled = false;
+    btn.textContent = `Pagar $${selectedPlan.price.toLocaleString('es-CO')} — ${selectedPlan.name}`;
+  }
+
+  // =============================================
+  // INICIAR PAGO CON WOMPI
+  // =============================================
+  function iniciarPago() {
+    if (!selectedPlan) return;
+
+    const referencia = 'WIFI-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+
+    const checkout = new WidgetCheckout({
+      currency: 'COP',
+      amountInCents: selectedPlan.price * 100,
+      reference: referencia,
+      publicKey: WOMPI_PUBLIC_KEY,
+      redirectUrl: window.location.href,
+    });
+
+    checkout.open(function(result) {
+      const transaction = result.transaction;
+      if (transaction && transaction.status === 'APPROVED') {
+        mostrarVoucher(referencia);
+      } else if (transaction && transaction.status === 'PENDING') {
+        mostrarVoucher(referencia); // En sandbox a veces queda PENDING
+      }
+    });
+  }
+
+  // =============================================
+  // MOSTRAR VOUCHER DESPUÉS DEL PAGO
+  // =============================================
+  function mostrarVoucher(referencia) {
+    document.getElementById('loadingOverlay').classList.add('active');
+
+    setTimeout(() => {
+      // Obtener voucher disponible del pool
+      const voucher = obtenerVoucherDisponible(selectedPlan.id);
+
+      document.getElementById('loadingOverlay').classList.remove('active');
+
+      if (voucher) {
+        document.getElementById('voucherCode').textContent = voucher;
+        document.getElementById('voucherCodeInline').textContent = voucher;
+        document.getElementById('voucherPlan').textContent = selectedPlan.name + ' — ' + selectedPlan.label;
+        document.getElementById('modalVoucher').classList.add('active');
+
+        // Marcar voucher como usado
+        marcarVoucherUsado(selectedPlan.id, voucher, referencia);
+      } else {
+        alert('⚠️ Pago recibido pero no hay vouchers disponibles para este plan. Contacta al administrador con tu referencia: ' + referencia);
+      }
+    }, 1500);
+  }
+
+  // =============================================
+  // GESTIÓN DE VOUCHERS (localStorage)
+  // =============================================
+  function obtenerVoucherDisponible(planId) {
+    const key = 'vouchers_' + planId;
+    const vouchers = JSON.parse(localStorage.getItem(key) || '[]');
+    const disponible = vouchers.find(v => !v.usado);
+    return disponible ? disponible.codigo : null;
+  }
+
+  function marcarVoucherUsado(planId, codigo, referencia) {
+    const key = 'vouchers_' + planId;
+    const vouchers = JSON.parse(localStorage.getItem(key) || '[]');
+    const idx = vouchers.findIndex(v => v.codigo === codigo);
+    if (idx >= 0) {
+      vouchers[idx].usado = true;
+      vouchers[idx].referencia = referencia;
+      vouchers[idx].fecha = new Date().toISOString();
+      localStorage.setItem(key, JSON.stringify(vouchers));
+    }
+  }
+
+  function cerrarModal() {
+    document.getElementById('modalVoucher').classList.remove('active');
+  }
+
+  // =============================================
+  // VERIFICAR VOUCHERS AL CARGAR
+  // =============================================
+  window.addEventListener('load', () => {
+    verificarStockVouchers();
+  });
+
+  function verificarStockVouchers() {
+    const planes = ['basico', 'estandar', 'premium'];
+    planes.forEach(plan => {
+      const key = 'vouchers_' + plan;
+      const vouchers = JSON.parse(localStorage.getItem(key) || '[]');
+      const disponibles = vouchers.filter(v => !v.usado).length;
+      if (disponibles === 0) {
+        console.warn('⚠️ Sin vouchers disponibles para plan:', plan);
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

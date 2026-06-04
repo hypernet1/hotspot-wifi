@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Wifi Prueba</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a24;
+    --border: #2a2a38;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #f0f0f8;
+    --muted: #8888aa;
+    --success: #10b981;
+    --danger: #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* Login */
+  .login-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .login-box {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+  }
+
+  .login-box h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .login-box p { color: var(--muted); font-size: 0.85rem; margin-bottom: 28px; }
+
+  .input-group { margin-bottom: 16px; text-align: left; }
+  .input-group label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 6px; }
+  .input-group input {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-group input:focus { border-color: var(--accent); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* Main layout */
+  .main { display: none; }
+  .main.active { display: block; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-left h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .badge-admin {
+    background: rgba(0,229,255,0.15);
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,229,255,0.2);
+  }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  .content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .stat-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+  /* Section */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Plan tabs */
+  .plan-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .tab {
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,255,0.08);
+  }
+
+  /* Voucher input area */
+  .voucher-input-area {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .voucher-input-area h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .voucher-input-area p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    color: var(--text);
+    font-family: 'DM Mono', 'Courier New', monospace;
+    font-size: 0.9rem;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 12px;
+  }
+
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+
+  .btn-add {
+    background: rgba(16,185,129,0.15);
+    border: 1.5px solid rgba(16,185,129,0.3);
+    border-radius: 10px;
+    color: var(--success);
+    padding: 10px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-add:hover { background: rgba(16,185,129,0.25); }
+
+  .btn-clear-used {
+    background: rgba(239,68,68,0.1);
+    border: 1.5px solid rgba(239,68,68,0.2);
+    border-radius: 10px;
+    color: var(--danger);
+    padding: 10px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: 8px;
+  }
+
+  .btn-clear-used:hover { background: rgba(239,68,68,0.2); }
+
+  /* Voucher list */
+  .voucher-list {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .voucher-list-header {
+    display: grid;
+    grid-template-columns: 1fr 100px 120px 1fr;
+    gap: 12px;
+    padding: 12px 20px;
+    background: var(--surface);
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .voucher-item {
+    display: grid;
+    grid-template-columns: 1fr 100px 120px 1fr;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.15s;
+  }
+
+  .voucher-item:last-child { border-bottom: none; }
+  .voucher-item:hover { background: rgba(255,255,255,0.02); }
+
+  .voucher-item.usado { opacity: 0.5; }
+
+  .code-text {
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .voucher-item.usado .code-text { color: var(--muted); text-decoration: line-through; }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .status-badge.disponible {
+    background: rgba(16,185,129,0.15);
+    color: var(--success);
+    border: 1px solid rgba(16,185,129,0.2);
+  }
+
+  .status-badge.usado {
+    background: rgba(136,136,170,0.1);
+    color: var(--muted);
+    border: 1px solid rgba(136,136,170,0.15);
+  }
+
+  .fecha-text { font-size: 0.78rem; color: var(--muted); }
+
+  .empty-state {
+    padding: 48px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .empty-state p { font-size: 0.9rem; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--card);
+    border: 1.5px solid var(--success);
+    border-radius: 12px;
+    padding: 14px 20px;
+    color: var(--success);
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .link-portal {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .link-portal p { font-size: 0.82rem; color: var(--muted); }
+  .link-portal a {
+    color: var(--accent);
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .btn-copy {
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 8px;
+    color: var(--accent);
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .btn-copy:hover { background: rgba(0,229,255,0.2); }
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div style="font-size:40px;margin-bottom:16px">🔐</div>
+    <h2>Panel Admin</h2>
+    <p>Ingresa tus credenciales para administrar los vouchers</p>
+
+    <div class="input-group">
+      <label>Usuario</label>
+      <input type="text" id="loginUser" placeholder="admin" />
+    </div>
+    <div class="input-group">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()" />
+    </div>
+    <button class="btn-primary" onclick="login()">Entrar al panel</button>
+    <p style="margin-top:16px;font-size:0.75rem;color:var(--muted)">Usuario: admin / Contraseña: admin123</p>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main" id="mainPanel">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <span style="font-size:20px">📡</span>
+      <h1>Wifi Prueba</h1>
+      <span class="badge-admin">Admin</span>
+    </div>
+    <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+  </div>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="stats" id="statsContainer">
+      <div class="stat-card">
+        <div class="stat-label">Total vouchers</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub">en todos los planes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Disponibles</div>
+        <div class="stat-value" id="statDisponibles" style="color:var(--success)">0</div>
+        <div class="stat-sub">listos para usar</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Vendidos</div>
+        <div class="stat-value" id="statUsados" style="color:var(--accent3)">0</div>
+        <div class="stat-sub">vouchers utilizados</div>
+      </div>
+    </div>
+
+    <!-- Link al portal -->
+    <div class="link-portal">
+      <div>
+        <p style="color:var(--text);font-weight:500;margin-bottom:4px">🔗 Portal de clientes</p>
+        <a href="index.html" target="_blank" id="portalLink">index.html</a>
+      </div>
+      <button class="btn-copy" onclick="copiarLink()">Copiar link</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="section-title">🎟️ Gestión de Vouchers</div>
+
+    <div class="plan-tabs">
+      <button class="tab active" onclick="cambiarTab('basico', this)">⚡ Básico (1h)</button>
+      <button class="tab" onclick="cambiarTab('estandar', this)">🚀 Estándar (3h)</button>
+      <button class="tab" onclick="cambiarTab('premium', this)">💎 Premium (1día)</button>
+    </div>
+
+    <!-- Input vouchers -->
+    <div class="voucher-input-area">
+      <h3>Agregar vouchers al plan seleccionado</h3>
+      <p>Pega los códigos que generaste en Ruijie Cloud — uno por línea</p>
+      <textarea id="voucherInput" placeholder="ABCD1234&#10;EFGH5678&#10;IJKL9012&#10;..."></textarea>
+      <button class="btn-add" onclick="agregarVouchers()">✅ Agregar vouchers</button>
+      <button class="btn-clear-used" onclick="limpiarUsados()">🗑️ Eliminar usados</button>
+    </div>
+
+    <!-- Lista de vouchers -->
+    <div class="section-title">📋 Vouchers del plan <span id="planActualLabel" style="color:var(--accent)">Básico</span></div>
+
+    <div class="voucher-list" id="voucherListContainer">
+      <div class="voucher-list-header">
+        <span>Código</span>
+        <span>Estado</span>
+        <span>Referencia pago</span>
+        <span>Fecha uso</span>
+      </div>
+      <div id="voucherListBody">
+        <div class="empty-state"><p>No hay vouchers cargados para este plan</p></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // =============================================
+  // CONFIGURACIÓN
+  // =============================================
+  const ADMIN_USER = 'admin';
+  const ADMIN_PASS = 'admin123';
+
+  let planActual = 'basico';
+  const planLabels = {
+    basico: 'Básico (1 hora)',
+    estandar: 'Estándar (3 horas)',
+    premium: 'Premium (1 día)'
+  };
+
+  // =============================================
+  // LOGIN
+  // =============================================
+  function login() {
+    const user = document.getElementById('loginUser').value;
+    const pass = document.getElementById('loginPass').value;
+
+    if (user === ADMIN_USER && pass === ADMIN_PASS) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('mainPanel').classList.add('active');
+      actualizarStats();
+      renderVouchers();
+    } else {
+      alert('❌ Credenciales incorrectas');
+    }
+  }
+
+  function logout() {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('mainPanel').classList.remove('active');
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+  }
+
+  // =============================================
+  // TABS
+  // =============================================
+  function cambiarTab(plan, el) {
+    planActual = plan;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('planActualLabel').textContent = planLabels[plan];
+    document.getElementById('voucherInput').value = '';
+    renderVouchers();
+  }
+
+  // =============================================
+  // AGREGAR VOUCHERS
+  // =============================================
+  function agregarVouchers() {
+    const texto = document.getElementById('voucherInput').value.trim();
+    if (!texto) { mostrarToast('⚠️ Escribe al menos un código'); return; }
+
+    const codigos = texto.split('\n')
+      .map(c => c.trim().toUpperCase())
+      .filter(c => c.length > 0);
+
+    const key = 'vouchers_' + planActual;
+    const existentes = JSON.parse(localStorage.getItem(key) || '[]');
+    const codigosExistentes = existentes.map(v => v.codigo);
+
+    let agregados = 0;
+    codigos.forEach(codigo => {
+      if (!codigosExistentes.includes(codigo)) {
+        existentes.push({ codigo, usado: false, referencia: null, fecha: null });
+        agregados++;
+      }
+    });
+
+    localStorage.setItem(key, JSON.stringify(existentes));
+    document.getElementById('voucherInput').value = '';
+    mostrarToast(`✅ ${agregados} vouchers agregados`);
+    actualizarStats();
+    renderVouchers();
+  }
+
+  // =============================================
+  // LIMPIAR USADOS
+  // =============================================
+  function limpiarUsados() {
+    if (!confirm('¿Eliminar todos los vouchers usados de este plan?')) return;
+    const key = 'vouchers_' + planActual;
+    const vouchers = JSON.parse(localStorage.getItem(key) || '[]');
+    const filtrados = vouchers.filter(v => !v.usado);
+    localStorage.setItem(key, JSON.stringify(filtrados));
+    mostrarToast('🗑️ Vouchers usados eliminados');
+    actualizarStats();
+    renderVouchers();
+  }
+
+  // =============================================
+  // RENDER LISTA
+  // =============================================
+  function renderVouchers() {
+    const key = 'vouchers_' + planActual;
+    const vouchers = JSON.parse(localStorage.getItem(key) || '[]');
+    const body = document.getElementById('voucherListBody');
+
+    if (vouchers.length === 0) {
+      body.innerHTML = '<div class="empty-state"><p>No hay vouchers cargados para este plan.<br>Agrega códigos desde Ruijie Cloud arriba.</p></div>';
+      return;
+    }
+
+    body.innerHTML = vouchers.map(v => `
+      <div class="voucher-item ${v.usado ? 'usado' : ''}">
+        <span class="code-text">${v.codigo}</span>
+        <span class="status-badge ${v.usado ? 'usado' : 'disponible'}">
+          ${v.usado ? '✓ Usado' : '● Disponible'}
+        </span>
+        <span class="fecha-text">${v.referencia || '—'}</span>
+        <span class="fecha-text">${v.fecha ? new Date(v.fecha).toLocaleString('es-CO') : '—'}</span>
+      </div>
+    `).join('');
+  }
+
+  // =============================================
+  // STATS
+  // =============================================
+  function actualizarStats() {
+    const planes = ['basico', 'estandar', 'premium'];
+    let total = 0, disponibles = 0, usados = 0;
+
+    planes.forEach(plan => {
+      const vouchers = JSON.parse(localStorage.getItem('vouchers_' + plan) || '[]');
+      total += vouchers.length;
+      disponibles += vouchers.filter(v => !v.usado).length;
+      usados += vouchers.filter(v => v.usado).length;
+    });
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statDisponibles').textContent = disponibles;
+    document.getElementById('statUsados').textContent = usados;
+  }
+
+  // =============================================
+  // TOAST
+  // =============================================
+  function mostrarToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // =============================================
+  // COPIAR LINK
+  // =============================================
+  function copiarLink() {
+    const url = window.location.href.replace('admin.html', 'index.html');
+    navigator.clipboard.writeText(url).then(() => mostrarToast('🔗 Link copiado'));
+  }
+</script>
+
+</body>
+</html>
